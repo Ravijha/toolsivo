@@ -20,8 +20,9 @@ export async function generateMetadata({ params }) {
   if (!t) return {};
   return pageMeta({
     // keep the full title within ~60 chars so Google doesn't cut it off
-    title: t.name.length > 28 ? `${t.name} — Free Online` : `${t.name} — Free Online Tool`,
-    description: fitDesc(t.desc, " Free, private, runs in your browser."),
+    title: t.seoTitle || (t.name.length > 28 ? `${t.name} — Free Online` : `${t.name} — Free Online Tool`),
+    absoluteTitle: !!t.seoTitle,
+    description: t.seoDesc || fitDesc(t.desc, " Free, private, runs in your browser."),
     path: `/tools/${t.slug}/`,
     keywords: [t.name.toLowerCase(), `${t.name.toLowerCase()} online`, `free ${t.name.toLowerCase()}`, ...t.tags.split(" "), getCategory(t.cat).name.toLowerCase()],
   });
