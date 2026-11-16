@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight, Gift, Lock, Smartphone, Zap } from "lucide-react";
+import { ChevronDown, ChevronRight, Gift, Lightbulb, Lock, Smartphone, Zap } from "lucide-react";
 import { games, getGame, gameCategories } from "@/lib/games";
+import { getGameContent } from "@/lib/content/games";
 import GameRenderer from "@/components/GameRenderer";
 import GameCard from "@/components/GameCard";
 import JsonLd from "@/components/JsonLd";
@@ -29,6 +30,7 @@ export default async function GamePage({ params }) {
   const g = getGame(slug);
   if (!g) notFound();
   const c = gameCategories.find((x) => x.id === g.cat);
+  const info = getGameContent(g.slug);
   const Icon = g.icon;
   const more = [...games.filter((x) => x.cat === g.cat && x.slug !== g.slug), ...games.filter((x) => x.cat !== g.cat)].slice(0, 4);
 
@@ -38,6 +40,10 @@ export default async function GamePage({ params }) {
         data={{
           "@context": "https://schema.org",
           "@graph": [
+            ...(info ? [{
+              "@type": "FAQPage",
+              mainEntity: info.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+            }] : []),
             {
               "@type": ["VideoGame", "WebApplication"],
               name: g.name,
@@ -102,7 +108,39 @@ export default async function GamePage({ params }) {
             <div className="priv"><Smartphone size={18} /> Keyboard, mouse and touch controls on desktop and mobile.</div>
           </div>
         </div>
+
+        {info && (
+          <div className="info-grid" style={{ marginTop: 20 }}>
+            <div className="info-card">
+              <h2>About {g.name}</h2>
+              <p style={{ color: "var(--text-2)", lineHeight: 1.7 }}>{info.about}</p>
+            </div>
+            <div className="info-card">
+              <h2>Tips &amp; strategy</h2>
+              {info.tips.map((tip) => <div key={tip} className="priv"><Lightbulb size={18} /> {tip}</div>)}
+            </div>
+          </div>
+        )}
       </section>
+
+      {info && (
+        <section className="section" style={{ paddingBottom: 0 }}>
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">FAQ</span>
+              <h2>{g.name} — questions, answered</h2>
+            </div>
+            <div className="faq">
+              {info.faq.map(([q, a], i) => (
+                <details key={q} open={i === 0}>
+                  <summary>{q} <ChevronDown size={18} /></summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="section" style={{ paddingBottom: 0 }}>
         <div className="container">
