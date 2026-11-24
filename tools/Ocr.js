@@ -4,6 +4,7 @@ import { Download, RefreshCw, ScanText, ClipboardPaste } from "lucide-react";
 import { Dropzone, Field, Toggle, CopyBtn, Msg, Stat, Spinner } from "@/components/ui";
 import { downloadText, baseName, loadImage, makeCanvas, isImage } from "@/lib/file";
 import { SITE } from "@/lib/site";
+import ZoomView from "@/components/ZoomView";
 
 const LANGS = [
   ["eng", "English"], ["hin", "Hindi"], ["ben", "Bengali"], ["tam", "Tamil"], ["tel", "Telugu"], ["mar", "Marathi"],
@@ -44,6 +45,14 @@ export default function Ocr() {
   const [text, setText] = useState("");
   const [conf, setConf] = useState(null);
   const [err, setErr] = useState(null);
+  const [dims, setDims] = useState(null); // natural size of the uploaded image, for the zoom viewer
+  useEffect(() => {
+    setDims(null);
+    if (!url) return;
+    let live = true;
+    loadImage(url).then((im) => live && setDims({ w: im.naturalWidth, h: im.naturalHeight })).catch(() => {});
+    return () => { live = false; };
+  }, [url]);
   const workerRef = useRef({ worker: null, langs: "" });
 
   useEffect(() => () => workerRef.current.worker?.terminate(), []);
@@ -121,7 +130,13 @@ export default function Ocr() {
     <div className="tool-cols wide-side">
       <div className="stack">
         <div className="grid-2" style={{ alignItems: "start" }}>
-          <div className="preview-box" style={{ minHeight: 360, padding: 10 }}><img src={url} alt="Uploaded" style={{ maxHeight: 480 }} /></div>
+          {dims ? (
+            <ZoomView natW={dims.w} natH={dims.h} maxHeight={480} padding={10}>
+              {({ width, height }) => <img src={url} alt="Uploaded" style={{ width, height, maxWidth: "none", display: "block" }} />}
+            </ZoomView>
+          ) : (
+            <div className="preview-box" style={{ minHeight: 360, padding: 10 }}><img src={url} alt="Uploaded" style={{ maxHeight: 480 }} /></div>
+          )}
           <div className="field">
             <span className="label">Extracted text {conf != null && <em>{conf}% confidence</em>}</span>
             {status.busy ? (

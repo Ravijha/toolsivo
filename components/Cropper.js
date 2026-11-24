@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import ZoomView from "@/components/ZoomView";
 
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
@@ -14,16 +15,16 @@ export function initCrop(w, h, aspect, fill = 0.8) {
 
 /** Crop rectangle editor. `crop` is in natural image pixels. */
 export default function Cropper({ src, natW, natH, aspect, crop, onChange, overlay, maxHeight = 540 }) {
-  const imgRef = useRef(null);
   const [dispW, setDispW] = useState(0);
-
-  useEffect(() => {
-    const el = imgRef.current;
+  const ro = useRef(null);
+  // re-measure whenever the image is mounted or resized (e.g. by zooming)
+  const imgRef = useCallback((el) => {
+    ro.current?.disconnect();
     if (!el) return;
-    const ro = new ResizeObserver(() => setDispW(el.clientWidth));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [src]);
+    ro.current = new ResizeObserver(() => setDispW(el.clientWidth));
+    ro.current.observe(el);
+  }, []);
+  useEffect(() => () => ro.current?.disconnect(), []);
 
   const s = dispW / natW || 1;
 
@@ -69,9 +70,10 @@ export default function Cropper({ src, natW, natH, aspect, crop, onChange, overl
   };
 
   return (
-    <div style={{ display: "grid", placeItems: "center", background: "var(--checker)", borderRadius: 18, padding: 16, overflow: "hidden" }}>
-      <div className="canvas-wrap">
-        <img ref={imgRef} src={src} alt="" draggable={false} style={{ maxHeight, width: "auto", maxWidth: "100%" }} />
+    <ZoomView natW={natW} natH={natH} maxHeight={maxHeight}>
+      {({ width, height }) => (
+      <div className="canvas-wrap" style={{ maxWidth: "none" }}>
+        <img ref={imgRef} src={src} alt="" draggable={false} style={{ width, height, maxWidth: "none", display: "block" }} />
         {dispW > 0 && (
           <div
             className="crop-box"
@@ -86,6 +88,7 @@ export default function Cropper({ src, natW, natH, aspect, crop, onChange, overl
           </div>
         )}
       </div>
-    </div>
+      )}
+    </ZoomView>
   );
 }

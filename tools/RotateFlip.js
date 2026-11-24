@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, RotateCcw, RotateCw, FlipHorizontal, FlipVertical, RefreshCw } from "lucide-react";
 import { Dropzone, Range, Seg, Field } from "@/components/ui";
 import { loadImage, canvasToBlob, downloadBlob, baseName, extFor } from "@/lib/file";
+import ZoomView from "@/components/ZoomView";
 
 export default function RotateFlip() {
   const [file, setFile] = useState(null);
@@ -13,6 +14,8 @@ export default function RotateFlip() {
   const [format, setFormat] = useState("image/png");
   const [bg, setBg] = useState("transparent");
   const ref = useRef(null);
+  const [canvasEl, setCanvasEl] = useState(null); // the canvas mounts after the zoom viewer measures its space
+  const setCanvas = useCallback((el) => { ref.current = el; setCanvasEl(el); }, []);
 
   const open = async ([f]) => {
     setFile(f);
@@ -27,6 +30,7 @@ export default function RotateFlip() {
     const cw = Math.round(Math.abs(w * Math.cos(rad)) + Math.abs(h * Math.sin(rad)));
     const ch = Math.round(Math.abs(w * Math.sin(rad)) + Math.abs(h * Math.cos(rad)));
     const c = ref.current;
+    if (!c) return;
     c.width = cw; c.height = ch;
     const ctx = c.getContext("2d");
     ctx.clearRect(0, 0, cw, ch);
@@ -37,18 +41,23 @@ export default function RotateFlip() {
     ctx.scale(fx ? -1 : 1, fy ? -1 : 1);
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, -w / 2, -h / 2);
-  }, [img, angle, fx, fy, bg, format]);
+  }, [img, angle, fx, fy, bg, format, canvasEl]);
 
   if (!img) return <Dropzone onFiles={open} title="Drop an image to rotate or flip" />;
+
+  // size of the rotated result, so the zoom viewer can lay it out
+  const rad = (angle * Math.PI) / 180;
+  const outW = Math.round(Math.abs(img.naturalWidth * Math.cos(rad)) + Math.abs(img.naturalHeight * Math.sin(rad)));
+  const outH = Math.round(Math.abs(img.naturalWidth * Math.sin(rad)) + Math.abs(img.naturalHeight * Math.cos(rad)));
 
   const turn = (d) => setAngle((a) => { let n = a + d; if (n > 180) n -= 360; if (n < -180) n += 360; return n; });
 
   return (
     <div className="tool-cols">
       <div className="stack">
-        <div className="preview-box" style={{ padding: 16 }}>
-          <canvas ref={ref} style={{ maxHeight: 520, width: "auto", maxWidth: "100%" }} />
-        </div>
+        <ZoomView natW={outW} natH={outH} maxHeight={520} resetKey={img.src}>
+          {({ width, height }) => <canvas ref={setCanvas} style={{ width, height, display: "block" }} />}
+        </ZoomView>
       </div>
       <div className="side">
         <div className="panel stack">

@@ -4,6 +4,7 @@ import {
   Download, RefreshCw, Pencil, Highlighter, MoveUpRight, Square, Circle, Type, MousePointer2, Undo2, Redo2, Trash2, Eraser,
 } from "lucide-react";
 import { Dropzone, Field, Seg, Range } from "@/components/ui";
+import ZoomView from "@/components/ZoomView";
 import { loadImage, canvasToBlob, downloadBlob, baseName, makeCanvas, toast } from "@/lib/file";
 
 // Image Annotator: draw pencil lines, highlights, arrows, rectangles, circles and text on an image.
@@ -134,6 +135,8 @@ export default function ImageAnnotator() {
   const [quality, setQuality] = useState(92);
 
   const canvasRef = useRef(null);
+  const [canvasEl, setCanvasEl] = useState(null); // the canvas mounts after the zoom viewer measures its space
+  const setCanvas = useCallback((el) => { canvasRef.current = el; setCanvasEl(el); }, []);
   const draft = useRef(null); // shape being drawn
   const drag = useRef(null); // { id, x, y, start } while moving a shape
   const textRef = useRef(null);
@@ -209,7 +212,7 @@ export default function ImageAnnotator() {
     if (!c || !img) return;
     c.width = dims.W; c.height = dims.H;
     render();
-  }, [img, dims]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [img, dims, canvasEl]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { render(); }, [render]);
 
@@ -345,7 +348,6 @@ export default function ImageAnnotator() {
 
   if (!img) return <Dropzone onFiles={open} title="Drop an image to annotate, or click to browse" hint="JPG, PNG, WebP or screenshots. Your image stays on your device and is never uploaded." />;
 
-  const scale = canvasRef.current ? canvasRef.current.getBoundingClientRect().width / dims.W : 1;
   const sel = shapes.find((s) => s.id === selected);
   const cursor = tool === "select" ? "default" : tool === "text" ? "text" : "crosshair";
 
@@ -359,17 +361,18 @@ export default function ImageAnnotator() {
             onChange={(t) => { finishText(); setTool(t); if (t !== "select") setSelected(null); }}
           />
         </div>
-        <div className="preview-box" style={{ padding: 16 }}>
-          <div style={{ position: "relative", display: "inline-block", maxWidth: "100%", lineHeight: 0 }}>
+        <ZoomView natW={dims.W} natH={dims.H} maxHeight={620}>
+          {({ width, height, scale }) => (
+          <div style={{ position: "relative", display: "inline-block", lineHeight: 0 }}>
             <canvas
-              ref={canvasRef}
+              ref={setCanvas}
               onPointerDown={onDown}
               onPointerMove={onMove}
               onPointerUp={onUp}
               onPointerCancel={onUp}
               onDoubleClick={onDouble}
               aria-label="Image annotation canvas"
-              style={{ maxHeight: 620, width: "auto", maxWidth: "100%", boxShadow: "var(--shadow)", touchAction: "none", cursor }}
+              style={{ width, height, display: "block", boxShadow: "var(--shadow)", touchAction: "none", cursor }}
             />
             {editor && (
               <textarea
@@ -392,7 +395,8 @@ export default function ImageAnnotator() {
               />
             )}
           </div>
-        </div>
+          )}
+        </ZoomView>
         <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
           <div className="row" style={{ gap: 8 }}>
             <button className="btn btn-sm" onClick={undo} disabled={!past.length} title="Undo (Ctrl+Z)"><Undo2 size={15} /> Undo</button>
