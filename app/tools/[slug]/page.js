@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight, ChevronDown, ShieldCheck, Zap, Gift, Lock } from "lucide-react";
+import { ChevronRight, ChevronDown, ShieldCheck, Zap, Gift, Lock, Lightbulb } from "lucide-react";
 import { tools, getTool, getCategory, toolsIn } from "@/lib/tools";
 import { getToolContent } from "@/lib/content";
 import { ToolIcon } from "@/components/ToolIcon";
@@ -121,7 +121,7 @@ export default async function ToolPage({ params }) {
         <div className="info-grid">
           <div className="info-card">
             <h2>How to use the {t.name}</h2>
-            <ol>{howTo[t.cat].map((s) => <li key={s}>{s}</li>)}</ol>
+            <ol>{(info?.steps || howTo[t.cat]).map((s) => <li key={s}>{s}</li>)}</ol>
           </div>
           <div className="info-card">
             <h2>Private &amp; secure</h2>
@@ -135,6 +135,13 @@ export default async function ToolPage({ params }) {
           <div className="info-card" style={{ marginTop: 20 }}>
             <h2>About the {t.name}</h2>
             <p style={{ color: "var(--text-2)", lineHeight: 1.7 }}>{info.about}</p>
+          </div>
+        )}
+
+        {info?.tips?.length > 0 && (
+          <div className="info-card" style={{ marginTop: 20 }}>
+            <h2>Tips for best results</h2>
+            {info.tips.map((tip) => <div key={tip} className="priv"><Lightbulb size={18} /> {tip}</div>)}
           </div>
         )}
       </section>

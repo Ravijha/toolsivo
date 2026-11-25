@@ -3,6 +3,7 @@ import { categories, getCategory, toolsIn } from "@/lib/tools";
 import { CatIcon } from "@/components/ToolIcon";
 import ToolCard from "@/components/ToolCard";
 import JsonLd from "@/components/JsonLd";
+import HubContent from "@/components/HubContent";
 import { abs, pageMeta, fitDesc } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -52,6 +53,7 @@ export default async function CategoryPage({ params }) {
       <div className="tool-grid">
         {list.map((t, i) => <ToolCard key={t.slug} slug={t.slug} index={i} />)}
       </div>
+      <HubContent id={c.id} title={c.name} />
     </div>
   );
 }

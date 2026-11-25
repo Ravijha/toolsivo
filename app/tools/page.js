@@ -3,6 +3,7 @@ import { tools } from "@/lib/tools";
 
 import { abs, pageMeta } from "@/lib/site";
 import JsonLd from "@/components/JsonLd";
+import HubContent from "@/components/HubContent";
 
 export const metadata = pageMeta({
   title: `All ${tools.length} Free Online Tools`,
@@ -28,6 +29,7 @@ export default function AllTools() {
         }}
       />
       <ToolExplorer />
+      <HubContent id="all-tools" title="Toolsivo tools" />
     </div>
   );
 }

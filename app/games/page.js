@@ -1,5 +1,6 @@
 import { games } from "@/lib/games";
 import GameExplorer from "@/components/GameExplorer";
+import HubContent from "@/components/HubContent";
 import JsonLd from "@/components/JsonLd";
 import { abs, pageMeta } from "@/lib/site";
 
@@ -54,6 +55,7 @@ export default function GamesPage() {
         </div>
       </section>
       <GameExplorer />
+      <HubContent id="games" title="Game Zone" games />
     </div>
   );
 }
