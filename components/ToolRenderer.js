@@ -41,6 +41,7 @@ const TextCompare = dynamic(() => import("@/tools/TextCompare"), { ssr: false, l
 const Slug = dynamic(() => import("@/tools/Slug"), { ssr: false, loading });
 const Lorem = dynamic(() => import("@/tools/Lorem"), { ssr: false, loading });
 const CanvasResizer = dynamic(() => import("@/tools/CanvasResizer"), { ssr: false, loading });
+const ThumbnailMaker = dynamic(() => import("@/tools/ThumbnailMaker"), { ssr: false, loading });
 const Favicon = dynamic(() => import("@/tools/Favicon"), { ssr: false, loading });
 const Palette = dynamic(() => import("@/tools/Palette"), { ssr: false, loading });
 const Watermark = dynamic(() => import("@/tools/Watermark"), { ssr: false, loading });
@@ -136,6 +137,7 @@ const map = {
   "text-compare": [TextCompare],
   "slug-generator": [Slug],
   "lorem-ipsum-generator": [Lorem],
+  "thumbnail-maker": [ThumbnailMaker],
   "video-thumbnail-resizer": [CanvasResizer, { set: "youtube" }],
   "social-media-image-resizer": [CanvasResizer, { set: "social" }],
   "favicon-generator": [Favicon],

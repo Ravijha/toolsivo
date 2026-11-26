@@ -26,6 +26,15 @@ const MAIN = [
   ["Lucide", "Interface and game icons", "ISC", "https://github.com/lucide-icons/lucide"],
   ["Plus Jakarta Sans", "Interface font", "SIL Open Font License 1.1", "https://github.com/tokotype/PlusJakartaSans"],
   ["JetBrains Mono", "Code font", "SIL Open Font License 1.1", "https://github.com/JetBrains/JetBrainsMono"],
+  ["Anton", "Thumbnail Maker font", "SIL Open Font License 1.1", "https://fonts.google.com/specimen/Anton/license"],
+  ["Bebas Neue", "Thumbnail Maker font", "SIL Open Font License 1.1", "https://fonts.google.com/specimen/Bebas+Neue/license"],
+  ["Oswald", "Thumbnail Maker font", "SIL Open Font License 1.1", "https://fonts.google.com/specimen/Oswald/license"],
+  ["Poppins", "Thumbnail Maker font", "SIL Open Font License 1.1", "https://fonts.google.com/specimen/Poppins/license"],
+  ["Montserrat", "Thumbnail Maker font", "SIL Open Font License 1.1", "https://fonts.google.com/specimen/Montserrat/license"],
+  ["Merriweather", "Thumbnail Maker font", "SIL Open Font License 1.1", "https://fonts.google.com/specimen/Merriweather/license"],
+  ["Pacifico", "Thumbnail Maker font", "SIL Open Font License 1.1", "https://fonts.google.com/specimen/Pacifico/license"],
+  ["Caveat", "Thumbnail Maker font", "SIL Open Font License 1.1", "https://fonts.google.com/specimen/Caveat/license"],
+  ["Noto Sans Devanagari", "Thumbnail Maker font (Hindi)", "SIL Open Font License 1.1", "https://fonts.google.com/noto/specimen/Noto+Sans+Devanagari/license"],
 ];
 
 const sections = [

@@ -24,7 +24,7 @@ export async function generateMetadata({ params }) {
     absoluteTitle: !!t.seoTitle,
     description: t.seoDesc || fitDesc(t.desc, " Free, private, runs in your browser."),
     path: `/tools/${t.slug}/`,
-    keywords: [t.name.toLowerCase(), `${t.name.toLowerCase()} online`, `free ${t.name.toLowerCase()}`, ...t.tags.split(" "), getCategory(t.cat).name.toLowerCase()],
+    keywords: [t.name.toLowerCase(), `${t.name.toLowerCase()} online`, `free ${t.name.toLowerCase()}`, ...(t.keywords || []), ...t.tags.split(" "), getCategory(t.cat).name.toLowerCase()],
   });
 }
 
@@ -135,6 +135,32 @@ export default async function ToolPage({ params }) {
           <div className="info-card" style={{ marginTop: 20 }}>
             <h2>About the {t.name}</h2>
             <p style={{ color: "var(--text-2)", lineHeight: 1.7 }}>{info.about}</p>
+          </div>
+        )}
+
+        {info?.guide && (
+          <div className="info-card" style={{ marginTop: 20 }}>
+            <h2>{info.guide.title}</h2>
+            <p style={{ color: "var(--text-2)", lineHeight: 1.7 }}>{info.guide.intro}</p>
+            <ol style={{ display: "grid", gap: 14, marginTop: 14 }}>
+              {info.guide.steps.map(([h, p]) => (
+                <li key={h}>
+                  <h3 style={{ fontSize: "1.02rem", margin: "0 0 4px" }}>{h}</h3>
+                  <p style={{ color: "var(--text-2)", lineHeight: 1.7, margin: 0 }}>{p}</p>
+                </li>
+              ))}
+            </ol>
+            {info.guide.sizes?.length > 0 && (
+              <>
+                <h3 style={{ fontSize: "1.02rem", margin: "22px 0 10px" }}>Recommended image sizes</h3>
+                <div className="table-wrap" style={{ maxHeight: "none" }}>
+                  <table>
+                    <thead><tr><th>Where it's used</th><th>Size</th></tr></thead>
+                    <tbody>{info.guide.sizes.map(([n, s]) => <tr key={n}><td>{n}</td><td>{s}</td></tr>)}</tbody>
+                  </table>
+                </div>
+              </>
+            )}
           </div>
         )}
 
